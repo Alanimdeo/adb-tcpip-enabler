@@ -47,22 +47,27 @@ class RootShellExecutor : ShellExecutor {
                 return@withContext ShellResult(exitCode = null, ioError = IOException(e.message ?: "failed to start process", e))
             }
 
-            var stdout = ""
-            var stderr = ""
-            val stdoutThread = Thread {
-                stdout = try {
-                    process.inputStream.bufferedReader().readText()
-                } catch (e: IOException) {
-                    ""
-                }
-            }
-            val stderrThread = Thread {
-                stderr = try {
-                    process.errorStream.bufferedReader().readText()
-                } catch (e: IOException) {
-                    ""
-                }
-            }
+            // 리더 스레드와 안전하게 주고받기 위해 AtomicReference를 쓴다.
+            val stdoutRef = java.util.concurrent.atomic.AtomicReference("")
+            val stderrRef = java.util.concurrent.atomic.AtomicReference("")
+            val stdoutThread = Thread({
+                stdoutRef.set(
+                    try {
+                        process.inputStream.bufferedReader().readText()
+                    } catch (e: IOException) {
+                        stdoutRef.get()
+                    },
+                )
+            }, "root-shell-stdout-drain").apply { isDaemon = true }
+            val stderrThread = Thread({
+                stderrRef.set(
+                    try {
+                        process.errorStream.bufferedReader().readText()
+                    } catch (e: IOException) {
+                        stderrRef.get()
+                    },
+                )
+            }, "root-shell-stderr-drain").apply { isDaemon = true }
             stdoutThread.start()
             stderrThread.start()
 
@@ -74,25 +79,48 @@ class RootShellExecutor : ShellExecutor {
                 } catch (e: InterruptedException) {
                     Thread.currentThread().interrupt()
                 }
-                joinQuietly(stdoutThread)
-                joinQuietly(stderrThread)
+                // 강제 종료 뒤 스트림을 닫아 리더 스레드가 블로킹에서 벗어나게 한 뒤 회수한다.
+                closeStreamsQuietly(process)
+                joinQuietly(stdoutThread, 2_000)
+                joinQuietly(stderrThread, 2_000)
                 return@withContext ShellResult(
                     exitCode = null,
-                    stdout = stdout,
-                    stderr = stderr,
+                    stdout = stdoutRef.get(),
+                    stderr = stderrRef.get(),
                     timedOut = true,
                 )
             }
 
             val exitCode = process.exitValue()
-            joinQuietly(stdoutThread)
-            joinQuietly(stderrThread)
-            ShellResult(exitCode = exitCode, stdout = stdout, stderr = stderr)
+            joinQuietly(stdoutThread, 1_000)
+            joinQuietly(stderrThread, 1_000)
+            closeStreamsQuietly(process)
+            joinQuietly(stdoutThread, 1_000)
+            joinQuietly(stderrThread, 1_000)
+            ShellResult(exitCode = exitCode, stdout = stdoutRef.get(), stderr = stderrRef.get())
         }
 
-    private fun joinQuietly(thread: Thread) {
+    private fun closeStreamsQuietly(process: Process) {
         try {
-            thread.join(1_000)
+            process.inputStream.close()
+        } catch (e: Exception) {
+            // 이미 닫힌 스트림 등 무시
+        }
+        try {
+            process.errorStream.close()
+        } catch (e: Exception) {
+            // 이미 닫힌 스트림 등 무시
+        }
+        try {
+            process.outputStream.close()
+        } catch (e: Exception) {
+            // 이미 닫힌 스트림 등 무시
+        }
+    }
+
+    private fun joinQuietly(thread: Thread, timeoutMs: Long) {
+        try {
+            thread.join(timeoutMs)
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
         }

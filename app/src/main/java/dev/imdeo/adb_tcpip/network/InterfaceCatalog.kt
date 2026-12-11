@@ -1,5 +1,8 @@
 package dev.imdeo.adb_tcpip.network
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.NetworkInterface
@@ -67,20 +70,27 @@ object InterfaceCatalog {
                 .thenBy { it.address },
         )
 
-    /** up 상태의 non-loopback 인터페이스에서 쓸 수 있는 IPv4 주소를 모두 수집한다. */
-    fun catalog(): List<NetworkAddressInfo> {
+    /**
+     * up 상태의 non-loopback 인터페이스에서 쓸 수 있는 IPv4 주소를 모두 수집한다.
+     *
+     * 열거는 JNI 호출로 블로킹될 수 있어 IO 디스패처에서 수행하고,
+     * `SocketException` 등 열거 실패는 부분 결과/빈 목록으로 흡수한다 (앱이 비정상 종료하지 않음).
+     */
+    suspend fun catalog(): List<NetworkAddressInfo> = withContext(Dispatchers.IO) {
         val infos = mutableListOf<NetworkAddressInfo>()
         try {
-            val interfaces = NetworkInterface.getNetworkInterfaces() ?: return emptyList()
+            val interfaces = NetworkInterface.getNetworkInterfaces() ?: return@withContext emptyList()
             for (networkInterface in interfaces) {
                 if (!networkInterface.isUp || networkInterface.isLoopback) continue
                 for (address in networkInterface.inetAddresses) {
                     toInfo(networkInterface.name, address)?.let { infos.add(it) }
                 }
             }
-        } catch (e: SecurityException) {
-            return emptyList()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // SecurityException, SocketException 등: 수집된 결과만 반환한다.
         }
-        return sort(infos)
+        sort(infos)
     }
 }

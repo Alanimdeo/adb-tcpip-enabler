@@ -180,10 +180,12 @@ private fun ReadyScreen(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(text = "✓ 루트 권한 확인됨")
                 Text(
-                    text = if (state.isPortOpen) {
-                        "TCP 포트 상태: 열림 (service.adb.tcp.port=${state.servicePortRaw ?: "-"})"
-                    } else {
-                        "TCP 포트 상태: 닫힘"
+                    text = when {
+                        state.isPortOpen ->
+                            "TCP 포트 상태: 열림 (service.adb.tcp.port=${state.servicePortRaw ?: "-"})"
+                        state.isPortConfigured ->
+                            "TCP 포트 설정만 됨 (아직 열리지 않음, service.adb.tcp.port=${state.servicePortRaw ?: "-"})"
+                        else -> "TCP 포트 상태: 닫힘"
                     },
                 )
                 state.adbdState?.let { Text(text = "adbd 상태: $it") }

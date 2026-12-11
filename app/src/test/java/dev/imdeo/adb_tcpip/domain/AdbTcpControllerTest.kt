@@ -45,7 +45,7 @@ class AdbTcpControllerTest {
     private fun controller(fake: FakeExecutor) =
         AdbTcpController(fake, verifyAttempts = 2, verifyIntervalMs = 0)
 
-    @Test fun `open success without keep does not set persist prop`() = runBlocking {
+    @Test fun `open success without keep clears persist prop`() = runBlocking {
         val fake = FakeExecutor(openSuccessHandler())
         val result = controller(fake).open(5555, keepOnReboot = false)
 
@@ -53,7 +53,9 @@ class AdbTcpControllerTest {
         assertEquals(5555, result.port)
         assertFalse(result.keepOnRebootAfter)
         assertTrue(fake.payloads.contains("setprop service.adb.tcp.port 5555"))
-        assertFalse("persist를 설정하면 안 됨", fake.payloads.contains("setprop persist.adb.tcp.port 5555"))
+        // 기존에 켜져 있던 persist가 재부팅 후 포트를 되살리지 않도록 -1로 지운다.
+        assertTrue(fake.payloads.contains("setprop persist.adb.tcp.port -1"))
+        assertFalse(fake.payloads.contains("setprop persist.adb.tcp.port 5555"))
     }
 
     @Test fun `open success with keep sets persist prop`() = runBlocking {
@@ -160,6 +162,18 @@ class AdbTcpControllerTest {
 
         assertFalse(result.success)
         assertEquals(OperationStep.VERIFY, result.failedStep)
+    }
+
+    @Test fun `setPersistPort applies port immediately`() = runBlocking {
+        val fake = FakeExecutor(openSuccessHandler())
+        assertTrue(controller(fake).setPersistPort(5556))
+        assertTrue(fake.payloads.contains("setprop persist.adb.tcp.port 5556"))
+    }
+
+    @Test fun `clearPersistPort clears persist immediately`() = runBlocking {
+        val fake = FakeExecutor(openSuccessHandler())
+        assertTrue(controller(fake).clearPersistPort())
+        assertTrue(fake.payloads.contains("setprop persist.adb.tcp.port -1"))
     }
 
     @Test fun `current status parses props`() = runBlocking {

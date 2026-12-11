@@ -48,9 +48,10 @@ data class AdbdStatus(
     val servicePort: Int? get() = servicePortRaw?.toIntOrNull()
     val persistPort: Int? get() = persistPortRaw?.toIntOrNull()
 
-    /** 속성에 유효한 포트(1~65535)가 설정되어 있으면 포트가 열려 있는 것으로 본다. */
+    /** 속성값이 유효한 포트이고 adbd가 실제로 떠 있을 때만 열려 있는 것으로 본다. */
     val isPortOpen: Boolean
-        get() = (servicePort?.let { it in PortValidator.MIN_PORT..PortValidator.MAX_PORT } == true)
+        get() = (servicePort?.let { it in PortValidator.MIN_PORT..PortValidator.MAX_PORT } == true) &&
+            adbdState == "running"
 
     /** 재부팅 유지 토글의 기기 기준 상태. 영속 속성에 유효한 포트가 있으면 켜짐이다. */
     val isPersistEnabled: Boolean
@@ -92,12 +93,12 @@ class AdbTcpController(
             return failure(OperationAction.OPEN, port, OperationStep.SET_PROP, logs, keepOnReboot)
         }
 
-        if (keepOnReboot) {
-            val persistProp = runStep("setprop persist.adb.tcp.port $port", OperationStep.SET_PROP, logs, onStep)
-            if (!persistProp.succeeded) {
-                recoverStart(logs, onStep)
-                return failure(OperationAction.OPEN, port, OperationStep.SET_PROP, logs, keepOnReboot)
-            }
+        // 토글이 꺼져 있으면 기존 persist 값을 지운다(-1). 건너뛰면 이전에 켠 포트가 재부팅 후 되살아난다.
+        val persistValue = if (keepOnReboot) port else -1
+        val persistProp = runStep("setprop persist.adb.tcp.port $persistValue", OperationStep.SET_PROP, logs, onStep)
+        if (!persistProp.succeeded) {
+            recoverStart(logs, onStep)
+            return failure(OperationAction.OPEN, port, OperationStep.SET_PROP, logs, keepOnReboot)
         }
 
         val start = runStep("start adbd", OperationStep.START, logs, onStep)
@@ -183,6 +184,18 @@ class AdbTcpController(
             adbdState = state.stdout.trim().ifEmpty { null },
         )
     }
+
+    /** 재부팅 유지 속성에 포트를 즉시 반영한다 (토글을 켤 때). */
+    suspend fun setPersistPort(port: Int): Boolean {
+        require(port in PortValidator.MIN_PORT..PortValidator.MAX_PORT) {
+            "포트는 ${PortValidator.MIN_PORT}~${PortValidator.MAX_PORT} 범위여야 합니다: $port"
+        }
+        return executor.execute(suCommand("setprop persist.adb.tcp.port $port"), commandTimeoutMs).succeeded
+    }
+
+    /** 재부팅 유지 속성을 즉시 지운다 (토글을 끌 때). */
+    suspend fun clearPersistPort(): Boolean =
+        executor.execute(suCommand("setprop persist.adb.tcp.port -1"), commandTimeoutMs).succeeded
 
     // -- 내부 헬퍼 --
 
