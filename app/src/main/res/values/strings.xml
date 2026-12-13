@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ADB TCPIP</string>
+
+    <!-- 공통 -->
+    <string name="copy">복사</string>
+
+    <!-- 루트 확인 -->
+    <string name="checking_root">루트 권한을 확인하는 중...</string>
+    <string name="root_required_title">루트 권한이 필요합니다</string>
+    <string name="root_required_explanation">USB/Wi-Fi 디버깅 설정 없이 service.adb.tcp.port 속성을 설정하고 adbd를 재시작하기 위해 루트 권한이 필요합니다. 이 앱은 기기 내부에서 adbd 포트 설정에만 루트 권한을 사용하며, 루트 셸을 외부로 전송하지 않습니다.</string>
+    <string name="root_detail">상세: %1$s</string>
+    <string name="root_reason_denied">루트 권한이 거절되었습니다. 루트 관리자 앱에서 이 앱을 허용한 뒤 다시 요청해 보세요.</string>
+    <string name="root_reason_unavailable">su를 찾을 수 없어 루트 권한을 사용할 수 없습니다. 루팅된 기기에서만 사용할 수 있습니다.</string>
+    <string name="root_reason_timeout">루트 권한 확인 응답 시간이 초과되었습니다. 루트 관리자 다이얼로그가 표시되면 승인한 뒤 다시 요청해 보세요.</string>
+    <string name="root_reason_granted">루트 권한이 확인되었습니다.</string>
+    <string name="request_root">루트 권한 요청</string>
+    <string name="recheck_status">상태 다시 확인</string>
+
+    <!-- 메인 화면 -->
+    <string name="root_confirmed">✓ 루트 권한 확인됨</string>
+    <string name="port_status_open">TCP 포트 상태: 열림 (service.adb.tcp.port=%1$s)</string>
+    <string name="port_status_configured">TCP 포트 설정만 됨 (아직 열리지 않음, service.adb.tcp.port=%1$s)</string>
+    <string name="port_status_closed">TCP 포트 상태: 닫힘</string>
+    <string name="adbd_status">adbd 상태: %1$s</string>
+    <string name="persist_port_property">재부팅 유지 속성(persist.adb.tcp.port): %1$s</string>
+    <string name="rechecking_root">루트 상태를 다시 확인하는 중...</string>
+    <string name="port_number">포트 번호</string>
+    <string name="port_error_empty">포트 번호를 입력하세요.</string>
+    <string name="port_error_non_numeric">숫자만 입력할 수 있습니다.</string>
+    <string name="port_error_out_of_range">1~65535 사이의 포트 번호를 입력하세요.</string>
+    <string name="keep_on_reboot">재부팅 후에도 포트 유지</string>
+    <string name="keep_on_reboot_description">persist.adb.tcp.port 속성을 함께 설정합니다.</string>
+    <string name="opening_port">TCP 포트를 여는 중...</string>
+    <string name="closing_port">TCP 포트를 닫는 중...</string>
+    <string name="step_progress">%1$s 단계 진행 중...</string>
+    <string name="open_port">TCP 포트 열기</string>
+    <string name="close_port">TCP 포트 닫기</string>
+    <string name="security_notice">보안 안내: TCP ADB가 열려 있는 동안에는 신뢰할 수 있는 네트워크에서만 사용하세요.</string>
+
+    <!-- 기기 주소 -->
+    <string name="device_address_title">기기 주소 (호스트 접속 대상)</string>
+    <string name="no_network_address">네트워크 주소를 찾을 수 없습니다.</string>
+    <string name="mobile_address_warning">모바일 네트워크 주소는 통신사 NAT 뒤에 있어 같은 LAN의 호스트에서 닿지 않을 수 있습니다. Wi-Fi 또는 이더넷 주소를 사용하세요.</string>
+
+    <!-- 실행 결과 -->
+    <string name="port_open_success">✓ 포트 열기 성공: %1$s</string>
+    <string name="listening_check_skipped">리스닝 확인 명령이 없어 호스트에서 실제 접속으로 최종 확인하세요.</string>
+    <string name="connect_hint">호스트에서 adb connect &lt;기기IP&gt;:%1$s 로 접속하세요.</string>
+    <string name="port_close_success">✓ 포트 닫기 성공</string>
+    <string name="close_summary">TCP 리스닝이 종료되었고 재부팅 유지 설정도 해제되었습니다.</string>
+    <string name="operation_failed">✗ 실패했습니다 (단계: %1$s)</string>
+    <string name="adbd_stuck_hint">이 기기에서는 adbd 자동 시작이 USB 디버깅 설정에 묶여 있을 수 있습니다. USB 디버깅을 한 번 켠 뒤 다시 시도해 보세요.</string>
+    <string name="show_logs">상세 로그 보기</string>
+    <string name="hide_logs">상세 로그 숨기기</string>
+    <string name="copy_logs">로그 복사</string>
+
+    <!-- 실행 단계 -->
+    <string name="step_stop">중지</string>
+    <string name="step_set_prop">속성 설정</string>
+    <string name="step_start">시작</string>
+    <string name="step_verify">검증</string>
+
+    <!-- 네트워크 인터페이스 종류 -->
+    <string name="interface_wifi">Wi-Fi</string>
+    <string name="interface_ethernet">이더넷</string>
+    <string name="interface_mobile">모바일</string>
+    <string name="interface_hotspot">핫스팟</string>
+    <string name="interface_other">기타</string>
+</resources>

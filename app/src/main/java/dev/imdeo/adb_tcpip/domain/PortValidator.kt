@@ -33,11 +33,4 @@ object PortValidator {
         if (value < MIN_PORT || value > MAX_PORT) return PortValidation.Invalid(PortError.OUT_OF_RANGE)
         return PortValidation.Valid(value.toInt())
     }
-
-    /** 오류 종류에 대응하는 한국어 안내 문구. */
-    fun errorMessage(error: PortError): String = when (error) {
-        PortError.EMPTY -> "포트 번호를 입력하세요."
-        PortError.NON_NUMERIC -> "숫자만 입력할 수 있습니다."
-        PortError.OUT_OF_RANGE -> "1~65535 사이의 포트 번호를 입력하세요."
-    }
 }

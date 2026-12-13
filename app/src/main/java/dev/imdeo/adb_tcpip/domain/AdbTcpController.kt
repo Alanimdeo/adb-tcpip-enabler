@@ -4,12 +4,12 @@ import dev.imdeo.adb_tcpip.root.ShellExecutor
 import dev.imdeo.adb_tcpip.root.ShellResult
 import kotlinx.coroutines.delay
 
-/** 열기/닫기 실행 단계. 실패 시 이 단위로 구분해 표시한다 (§3.1). */
-enum class OperationStep(val label: String) {
-    STOP("중지"),
-    SET_PROP("속성 설정"),
-    START("시작"),
-    VERIFY("검증"),
+/** 열기/닫기 실행 단계. 실패 시 이 단위로 구분해 표시한다 (§3.1). 표시 문구는 UI 리소스가 담당한다. */
+enum class OperationStep {
+    STOP,
+    SET_PROP,
+    START,
+    VERIFY,
 }
 
 enum class OperationAction { OPEN, CLOSE }

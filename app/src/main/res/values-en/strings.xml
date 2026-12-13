@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ADB TCPIP</string>
+
+    <!-- Common -->
+    <string name="copy">Copy</string>
+
+    <!-- Root check -->
+    <string name="checking_root">Checking root access...</string>
+    <string name="root_required_title">Root access required</string>
+    <string name="root_required_explanation">Root access is needed to set the service.adb.tcp.port property and restart adbd without enabling USB/Wi-Fi debugging. This app only uses root locally to configure the adbd port; it never sends a root shell off the device.</string>
+    <string name="root_detail">Details: %1$s</string>
+    <string name="root_reason_denied">Root access was denied. Allow this app in your root manager, then request again.</string>
+    <string name="root_reason_unavailable">Root access is unavailable because su was not found. This app only works on rooted devices.</string>
+    <string name="root_reason_timeout">The root access check timed out. If a root manager dialog appears, approve it and request again.</string>
+    <string name="root_reason_granted">Root access confirmed.</string>
+    <string name="request_root">Request root access</string>
+    <string name="recheck_status">Check again</string>
+
+    <!-- Main screen -->
+    <string name="root_confirmed">✓ Root access confirmed</string>
+    <string name="port_status_open">TCP port status: open (service.adb.tcp.port=%1$s)</string>
+    <string name="port_status_configured">TCP port configured but not open yet (service.adb.tcp.port=%1$s)</string>
+    <string name="port_status_closed">TCP port status: closed</string>
+    <string name="adbd_status">adbd status: %1$s</string>
+    <string name="persist_port_property">Keep after reboot property (persist.adb.tcp.port): %1$s</string>
+    <string name="rechecking_root">Rechecking root status...</string>
+    <string name="port_number">Port number</string>
+    <string name="port_error_empty">Enter a port number.</string>
+    <string name="port_error_non_numeric">Only digits are allowed.</string>
+    <string name="port_error_out_of_range">Enter a port number between 1 and 65535.</string>
+    <string name="keep_on_reboot">Keep port after reboot</string>
+    <string name="keep_on_reboot_description">Also sets the persist.adb.tcp.port property.</string>
+    <string name="opening_port">Opening TCP port...</string>
+    <string name="closing_port">Closing TCP port...</string>
+    <string name="step_progress">Running step: %1$s...</string>
+    <string name="open_port">Open TCP port</string>
+    <string name="close_port">Close TCP port</string>
+    <string name="security_notice">Security notice: while TCP ADB is open, use it only on trusted networks.</string>
+
+    <!-- Device addresses -->
+    <string name="device_address_title">Device addresses (host connection targets)</string>
+    <string name="no_network_address">No network address found.</string>
+    <string name="mobile_address_warning">Mobile network addresses are behind carrier NAT and may not be reachable from hosts on the same LAN. Use a Wi-Fi or Ethernet address.</string>
+
+    <!-- Operation result -->
+    <string name="port_open_success">✓ Port opened: %1$s</string>
+    <string name="listening_check_skipped">No listening check command is available; confirm the connection from the host.</string>
+    <string name="connect_hint">Connect from a host with adb connect &lt;device IP&gt;:%1$s.</string>
+    <string name="port_close_success">✓ Port closed</string>
+    <string name="close_summary">TCP listening has stopped and the keep-after-reboot setting was cleared.</string>
+    <string name="operation_failed">✗ Failed (step: %1$s)</string>
+    <string name="adbd_stuck_hint">On this device, adbd autostart may depend on USB debugging. Enable USB debugging once, then try again.</string>
+    <string name="show_logs">Show details</string>
+    <string name="hide_logs">Hide details</string>
+    <string name="copy_logs">Copy logs</string>
+
+    <!-- Operation steps -->
+    <string name="step_stop">Stop</string>
+    <string name="step_set_prop">Set properties</string>
+    <string name="step_start">Start</string>
+    <string name="step_verify">Verify</string>
+
+    <!-- Network interface types -->
+    <string name="interface_wifi">Wi-Fi</string>
+    <string name="interface_ethernet">Ethernet</string>
+    <string name="interface_mobile">Mobile</string>
+    <string name="interface_hotspot">Hotspot</string>
+    <string name="interface_other">Other</string>
+</resources>

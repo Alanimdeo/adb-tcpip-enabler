@@ -1,7 +1,6 @@
 package dev.imdeo.adb_tcpip.domain
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PortValidatorTest {
@@ -40,10 +39,4 @@ class PortValidatorTest {
     @Test fun `custom 5556 is valid`() = assertValid("5556", 5556)
 
     @Test fun `surrounding spaces are trimmed`() = assertValid(" 5555 ", 5555)
-
-    @Test fun `error messages are korean`() {
-        assertTrue(PortValidator.errorMessage(PortError.EMPTY).isNotBlank())
-        assertTrue(PortValidator.errorMessage(PortError.NON_NUMERIC).isNotBlank())
-        assertTrue(PortValidator.errorMessage(PortError.OUT_OF_RANGE).contains("65535"))
-    }
 }

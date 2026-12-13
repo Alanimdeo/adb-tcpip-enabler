@@ -8,22 +8,20 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 
 /** 네트워크 인터페이스 종류. [priority]가 낮을수록 정렬 우선순위가 높다 (§5: Wi-Fi > 이더넷 > 모바일 > 핫스팟 > 기타). */
-enum class InterfaceType(val label: String, val priority: Int) {
-    WIFI("Wi-Fi", 0),
-    ETHERNET("이더넷", 1),
-    MOBILE("모바일", 2),
-    HOTSPOT("핫스팟", 3),
-    OTHER("기타", 4),
+enum class InterfaceType(val priority: Int) {
+    WIFI(0),
+    ETHERNET(1),
+    MOBILE(2),
+    HOTSPOT(3),
+    OTHER(4),
 }
 
-/** 접속 안내에 표시할 IPv4 주소 1건. */
+/** 접속 안내에 표시할 IPv4 주소 1건. 종류 이름은 UI 리소스가 담당한다. */
 data class NetworkAddressInfo(
     val address: String,
     val interfaceName: String,
     val type: InterfaceType,
-) {
-    val typeLabel: String get() = type.label
-}
+)
 
 /**
  * 기기의 네트워크 인터페이스를 열거해 접속 안내용 IPv4 목록을 만든다 (§5).
